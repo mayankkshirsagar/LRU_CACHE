@@ -13,6 +13,74 @@ public class LRUCache {
         this.last = null;
     }
 
+    // chat gpt
+    public void deleteLastFromCache2() {
+        if (last == null) {
+            return;
+        }
+
+        hm.remove(last.id);
+
+        if (last.prev == null) {
+            // only one node in cache
+            first = null;
+            last = null;
+        } else {
+            last = last.prev;
+            last.next = null;
+        }
+    }
+
+    // chat gpt
+    public Node getFromCache2(String id) {
+
+        if (hm.containsKey(id)) {
+            Node node = hm.get(id);
+
+            // already MRU
+            if (node == first) {
+                return node;
+            }
+
+            // detach node
+            if (node == last) {
+                last = node.prev;
+                last.next = null;
+            } else {
+                node.prev.next = node.next;
+                node.next.prev = node.prev;
+            }
+
+            // move to front
+            node.prev = null;
+            node.next = first;
+            first.prev = node;
+            first = node;
+
+            return node;
+        }
+
+        // cache miss
+        Node newNode = load(id);
+
+        if (hm.size() == capacity) {
+            deleteLastFromCache2();
+        }
+
+        // insert at front
+        if (first == null) {
+            first = newNode;
+            last = newNode;
+        } else {
+            newNode.next = first;
+            first.prev = newNode;
+            first = newNode;
+        }
+
+        hm.put(id, newNode);
+        return newNode;
+    }
+
     public Node getFromCache(String id) {
         if (hm.containsKey(id)) {
             Node node = hm.get(id);
